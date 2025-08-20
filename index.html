@@ -1,0 +1,2297 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام إدارة المخازن المعمارية</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🏗️</text></svg>">
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --secondary: #3498db;
+            --accent: #e74c3c;
+            --light: #ecf0f1;
+            --dark: #2c3e50;
+            --success: #2ecc71;
+            --warning: #f39c12;
+            --danger: #e74c3c;
+            --edit: #9b59b6;
+            --admin: #d35400;
+        }
+        
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+            padding: 10px;
+            max-width: 100%;
+            overflow-x: hidden;
+        }
+        
+        .container {
+            max-width: 100%;
+            margin: 0 auto;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+        
+        header {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 15px;
+            text-align: center;
+            position: relative;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .user-info button {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        
+        h1 {
+            font-size: 1.5rem;
+            margin-bottom: 5px;
+        }
+        
+        .subtitle {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+        
+        .tabs {
+            display: flex;
+            background-color: var(--light);
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+        
+        .tab {
+            padding: 12px 15px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            color: var(--dark);
+            white-space: nowrap;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s;
+        }
+        
+        .tab.active {
+            border-bottom: 3px solid var(--secondary);
+            color: var(--secondary);
+        }
+        
+        .tab-content {
+            display: none;
+            padding: 15px;
+            animation: fadeIn 0.5s;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .search-box {
+            width: 100%;
+            padding: 12px;
+            margin: 15px 0;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+        
+        .card-title {
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: var(--primary);
+            border-bottom: 1px solid #eee;
+            padding-bottom: 5px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin: 15px 0;
+        }
+        
+        .stat-box {
+            background: var(--light);
+            padding: 12px;
+            border-radius: 8px;
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--secondary);
+        }
+        
+        .stat-label {
+            font-size: 0.8rem;
+            color: #777;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 10px 0;
+            font-size: 0.9rem;
+        }
+        
+        th, td {
+            padding: 10px;
+            text-align: right;
+            border-bottom: 1px solid #eee;
+        }
+        
+        th {
+            background-color: var(--light);
+            font-weight: 600;
+        }
+        
+        .btn {
+            display: inline-block;
+            padding: 10px 15px;
+            background-color: var(--secondary);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+            text-align: center;
+            margin: 5px 0;
+            transition: background 0.3s;
+        }
+        
+        .btn:hover {
+            opacity: 0.9;
+        }
+        
+        .btn-sm {
+            padding: 5px 10px;
+            font-size: 0.8rem;
+        }
+        
+        .btn-danger {
+            background-color: var(--danger);
+        }
+        
+        .btn-edit {
+            background-color: var(--edit);
+        }
+        
+        .btn-success {
+            background-color: var(--success);
+        }
+        
+        .btn-admin {
+            background-color: var(--admin);
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: var(--dark);
+        }
+        
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+        }
+        
+        .alert {
+            padding: 12px;
+            border-radius: 5px;
+            margin: 10px 0;
+            font-weight: 500;
+        }
+        
+        .alert-success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .alert-warning {
+            background-color: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeaa7;
+        }
+        
+        .alert-danger {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .status-good {
+            color: var(--success);
+            font-weight: 600;
+        }
+        
+        .status-warning {
+            color: var(--warning);
+            font-weight: 600;
+        }
+        
+        .status-danger {
+            color: var(--danger);
+            font-weight: 600;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 5px;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 100;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0,0,0,0.5);
+        }
+        
+        .modal-content {
+            background-color: #fefefe;
+            margin: 10% auto;
+            padding: 20px;
+            border: 1px solid #888;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 500px;
+            animation: modalFade 0.3s;
+        }
+        
+        @keyframes modalFade {
+            from { opacity: 0; transform: translateY(-50px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .close {
+            color: #aaa;
+            float: left;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        
+        .close:hover {
+            color: black;
+        }
+        
+        .btn-full {
+            width: 100%;
+        }
+        
+        .login-container {
+            max-width: 400px;
+            margin: 50px auto;
+            padding: 20px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .login-title {
+            text-align: center;
+            margin-bottom: 20px;
+            color: var(--primary);
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .github-info {
+            text-align: center;
+            margin: 20px 0;
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 5px;
+            border: 1px solid #e9ecef;
+        }
+        
+        .admin-badge {
+            background: var(--admin);
+            color: white;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 0.8rem;
+            margin-right: 5px;
+        }
+        
+        .storage-badge {
+            background: var(--secondary);
+            color: white;
+            padding: 3px 10px;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            margin: 0 5px;
+        }
+        
+        @media (min-width: 768px) {
+            body {
+                padding: 20px;
+            }
+            
+            .container {
+                max-width: 900px;
+            }
+            
+            .stats {
+                grid-template-columns: repeat(4, 1fr);
+            }
+            
+            .btn {
+                width: auto;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="github-info">
+        <h3>🏗️ نظام إدارة المخازن المعمارية</h3>
+        <p>تم تطويره للعمل على GitHub Pages - يمكنك الوصول إليه من أي جهاز</p>
+    </div>
+
+    <div id="loginPage" class="login-container">
+        <h2 class="login-title">تسجيل الدخول إلى نظام المخازن</h2>
+        <div class="form-group">
+            <label for="username">اسم المستخدم</label>
+            <input type="text" id="username" placeholder="أدخل اسم المستخدم">
+        </div>
+        <div class="form-group">
+            <label for="password">كلمة المرور</label>
+            <input type="password" id="password" placeholder="أدخل كلمة المرور">
+        </div>
+        <div class="form-group">
+            <label for="storageUnit">المخزن</label>
+            <select id="storageUnit">
+                <!-- سيتم ملؤها بالبيانات -->
+            </select>
+        </div>
+        <button class="btn btn-full" onclick="login()">تسجيل الدخول</button>
+        <p style="text-align: center; margin-top: 15px;">
+            ليس لديك حساب؟ <a href="#" onclick="showRegisterForm()">إنشاء حساب جديد</a>
+        </p>
+        
+        <div class="alert alert-info" style="margin-top: 20px;">
+            <strong>حساب المدير:</strong><br>
+            المستخدم: hamo<br>
+            كلمة المرور: 205347
+        </div>
+    </div>
+
+    <div id="registerPage" class="login-container hidden">
+        <h2 class="login-title">إنشاء حساب جديد</h2>
+        <div class="form-group">
+            <label for="newUsername">اسم المستخدم</label>
+            <input type="text" id="newUsername" placeholder="اختر اسم المستخدم">
+        </div>
+        <div class="form-group">
+            <label for="newPassword">كلمة المرور</label>
+            <input type="password" id="newPassword" placeholder="اختر كلمة المرور">
+        </div>
+        <div class="form-group">
+            <label for="confirmPassword">تأكيد كلمة المرور</label>
+            <input type="password" id="confirmPassword" placeholder="أعد إدخال كلمة المرور">
+        </div>
+        <div class="form-group">
+            <label for="newStorageUnit">المخزن الافتراضي</label>
+            <select id="newStorageUnit">
+                <!-- سيتم ملؤها بالبيانات -->
+            </select>
+        </div>
+        <div class="form-group" id="adminCheckboxContainer" style="display: none;">
+            <label>
+                <input type="checkbox" id="isAdmin"> منح صلاحيات المدير
+            </label>
+        </div>
+        <button class="btn btn-full" onclick="register()">إنشاء الحساب</button>
+        <p style="text-align: center; margin-top: 15px;">
+            لديك حساب بالفعل؟ <a href="#" onclick="showLoginForm()">تسجيل الدخول</a>
+        </p>
+    </div>
+
+    <div id="app" class="container hidden">
+        <header>
+            <div>
+                <h1>نظام إدارة المخازن المعمارية</h1>
+                <div class="subtitle" id="storageUnitName">المخزن: جاري التحميل...</div>
+            </div>
+            <div class="user-info">
+                <span id="currentUser">
+                    <span id="userDisplayName">مستخدم</span>
+                    <span id="adminBadge" class="admin-badge hidden">مدير</span>
+                </span>
+                <button onclick="logout()"><i class="fas fa-sign-out-alt"></i> تسجيل الخروج</button>
+            </div>
+        </header>
+        
+        <div class="tabs">
+            <button class="tab active" onclick="openTab('main')">الرئيسية</button>
+            <button class="tab" onclick="openTab('products')">المواد</button>
+            <button class="tab" onclick="openTab('additions')">الإضافات</button>
+            <button class="tab" onclick="openTab('withdrawals')">الصرف</button>
+            <button class="tab" onclick="openTab('inventory')">المخزون</button>
+            <button class="tab" onclick="openTab('users')">المستخدمين</button>
+            <button class="tab" onclick="openTab('storage')" id="storageTab">إدارة المخازن</button>
+        </div>
+        
+        <div id="main" class="tab-content active">
+            <h2>لوحة التحكم الرئيسية</h2>
+            
+            <input type="text" class="search-box" placeholder="ابحث عن مادة (مثال: أسمنت)" onkeyup="searchProduct()" id="searchInput">
+            
+            <div class="card">
+                <div class="card-title">نتائج البحث</div>
+                <div id="searchResults">
+                    <p>اكتب اسم مادة في مربع البحث لعرض النتائج</p>
+                </div>
+            </div>
+            
+            <div class="stats">
+                <div class="stat-box">
+                    <div class="stat-value" id="totalProducts">0</div>
+                    <div class="stat-label">عدد المواد</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-value" id="totalAdditions">0</div>
+                    <div class="stat-label">إجمالي الإضافات</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-value" id="totalWithdrawals">0</div>
+                    <div class="stat-label">إجمالي الصرف</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-value" id="lowStock">0</div>
+                    <div class="stat-label">مواد منخفضة</div>
+                </div>
+            </div>
+            
+            <div class="card">
+                <div class="card-title">آخر الحركات</div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>التاريخ</th>
+                            <th>نوع الحركة</th>
+                            <th>المادة</th>
+                            <th>الكمية</th>
+                            <th>المخزن</th>
+                            <th>الإجراءات</th>
+                        </tr>
+                    </thead>
+                    <tbody id="lastTransactions">
+                        <!-- سيتم ملؤها بالبيانات -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <div id="products" class="tab-content">
+            <h2>إدارة المواد</h2>
+            
+            <div class="alert alert-info">
+                هنا يمكنك إضافة وتعديل وحذف المواد في المخازن
+            </div>
+            
+            <div class="card">
+                <div class="card-title">إضافة مادة جديدة</div>
+                <div class="form-group">
+                    <label for="productName">اسم المادة</label>
+                    <input type="text" id="productName" placeholder="مثال: أسمنت">
+                </div>
+                <div class="form-group">
+                    <label for="productUnit">الوحدة</label>
+                    <select id="productUnit">
+                        <option value="كجم">كجم</option>
+                        <option value="شيكارة">شيكارة</option>
+                        <option value="طن">طن</option>
+                        <option value="متر">متر</option>
+                        <option value="متر مكعب">متر مكعب</option>
+                        <option value="لتر">لتر</option>
+                        <option value="علبة">علبة</option>
+                        <option value="كيس">كيس</option>
+                        <option value="قطعة">قطعة</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="productMinStock">حد إعادة الطلب</label>
+                    <input type="number" id="productMinStock" placeholder="الحد الأدنى للمخزون">
+                </div>
+                <div class="form-group">
+                    <label for="productCategory">الفئة</label>
+                    <select id="productCategory">
+                        <option value="مواد بناء">مواد بناء</option>
+                        <option value="دهانات">دهانات</option>
+                        <option value="أدوات">أدوات</option>
+                        <option value="كهرباء">كهرباء</option>
+                        <option value="سباكة">سباكة</option>
+                        <option value="أخرى">أخرى</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="productNotes">ملاحظات</label>
+                    <input type="text" id="productNotes" placeholder="ملاحظات إضافية">
+                </div>
+                <button class="btn btn-success" onclick="addProduct()"><i class="fas fa-plus"></i> إضافة المادة</button>
+            </div>
+            
+            <div class="card">
+                <div class="card-title">قائمة المواد</div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>اسم المادة</th>
+                            <th>الوحدة</th>
+                            <th>الفئة</th>
+                            <th>حد الطلب</th>
+                            <th>ملاحظات</th>
+                            <th>الإجراءات</th>
+                        </tr>
+                    </thead>
+                    <tbody id="productsList">
+                        <!-- سيتم ملؤها بالبيانات -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <div id="additions" class="tab-content">
+            <h2>سجل الإضافات</h2>
+            
+            <div class="card">
+                <div class="card-title">تسجيل إضافة جديدة</div>
+                <div class="form-group">
+                    <label for="addDate">التاريخ</label>
+                    <input type="date" id="addDate">
+                </div>
+                <div class="form-group">
+                    <label for="addStorage">المخزن</label>
+                    <select id="addStorage">
+                        <!-- سيتم ملؤها بالبيانات -->
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="addProduct">المادة</label>
+                    <select id="addProduct">
+                        <!-- سيتم ملؤها بالبيانات -->
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="addQuantity">الكمية</label>
+                    <input type="number" id="addQuantity" placeholder="الكمية المضافة">
+                </div>
+                <div class="form-group">
+                    <label for="addPrice">سعر الوحدة</label>
+                    <input type="number" id="addPrice" placeholder="سعر الوحدة">
+                </div>
+                <div class="form-group">
+                    <label for="addSupplier">المورد</label>
+                    <input type="text" id="addSupplier" placeholder="اسم المورد">
+                </div>
+                <div class="form-group">
+                    <label for="addDoc">رقم المستند</label>
+                    <input type="text" id="addDoc" placeholder="رقم المستند">
+                </div>
+                <button class="btn btn-success" onclick="addAddition()"><i class="fas fa-plus"></i> تسجيل الإضافة</button>
+            </div>
+            
+            <div class="card">
+                <div class="card-title">سجل الإضافات</div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>التاريخ</th>
+                            <th>المخزن</th>
+                            <th>المادة</th>
+                            <th>الكمية</th>
+                            <th>السعر</th>
+                            <th>القيمة</th>
+                            <th>المورد</th>
+                            <th>الإجراءات</th>
+                        </tr>
+                    </thead>
+                    <tbody id="additionsList">
+                        <!-- سيتم ملؤها بالبيانات -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <div id="withdrawals" class="tab-content">
+            <h2>سجل الصرف</h2>
+            
+            <div class="card">
+                <div class="card-title">تسجيل صرف جديد</div>
+                <div class="form-group">
+                    <label for="withdrawDate">التاريخ</label>
+                    <input type="date" id="withdrawDate">
+                </div>
+                <div class="form-group">
+                    <label for="withdrawStorage">المخزن</label>
+                    <select id="withdrawStorage">
+                        <!-- سيتم ملؤها بالبيانات -->
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="withdrawProduct">المادة</label>
+                    <select id="withdrawProduct">
+                        <!-- سيتم ملؤها بالبيانات -->
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="withdrawQuantity">الكمية</label>
+                    <input type="number" id="withdrawQuantity" placeholder="الكمية المصروفة">
+                </div>
+                <div class="form-group">
+                    <label for="withdrawReceiver">المستلم/المشروع</label>
+                    <input type="text" id="withdrawReceiver" placeholder="اسم المستلم أو المشروع">
+                </div>
+                <div class="form-group">
+                    <label for="withdrawDoc">رقم المستند</label>
+                    <input type="text" id="withdrawDoc" placeholder="رقم المستند">
+                </div>
+                <button class="btn btn-success" onclick="addWithdrawal()"><i class="fas fa-plus"></i> تسجيل الصرف</button>
+            </div>
+            
+            <div class="card">
+                <div class="card-title">سجل الصرف</div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>التاريخ</th>
+                            <th>المخزن</th>
+                            <th>المادة</th>
+                            <th>الكمية</th>
+                            <th>المستلم</th>
+                            <th>رقم المستند</th>
+                            <th>الإجراءات</th>
+                        </tr>
+                    </thead>
+                    <tbody id="withdrawalsList">
+                        <!-- سيتم ملؤها بالبيانات -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <div id="inventory" class="tab-content">
+            <h2>تقارير المخزون</h2>
+            
+            <div class="card">
+                <div class="card-title">اختر المخزن لعرض تقريره</div>
+                <div class="form-group">
+                    <select id="inventoryStorage" onchange="updateInventory()">
+                        <!-- سيتم ملؤها بالبيانات -->
+                    </select>
+                </div>
+            </div>
+            
+            <div class="card">
+                <div class="card-title">ملخص المخزون الحالي</div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>المادة</th>
+                            <th>الإضافات</th>
+                            <th>الصرف</th>
+                            <th>المتبقي</th>
+                            <th>حد الطلب</th>
+                            <th>الحالة</th>
+                        </tr>
+                    </thead>
+                    <tbody id="inventorySummary">
+                        <!-- سيتم ملؤها بالبيانات -->
+                    </tbody>
+                </table>
+            </div>
+            
+            <div class="card">
+                <div class="card-title">المواد التي تحتاج إعادة طلب</div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>المادة</th>
+                            <th>المتبقي</th>
+                            <th>حد الطلب</th>
+                            <th>الحالة</th>
+                        </tr>
+                    </thead>
+                    <tbody id="lowStockItems">
+                        <!-- سيتم ملؤها بالبيانات -->
+                    </tbody>
+                </table>
+            </div>
+            
+            <div class="card">
+                <div class="card-title">إجراءات سريعة</div>
+                <button class="btn btn-full" onclick="printReport()"><i class="fas fa-print"></i> طباعة التقرير</button>
+                <button class="btn btn-full btn-success" onclick="exportData()"><i class="fas fa-download"></i> تصدير البيانات</button>
+            </div>
+        </div>
+        
+        <div id="users" class="tab-content">
+            <h2>إدارة المستخدمين</h2>
+            
+            <div class="alert alert-info">
+                هذه الصفحة متاحة فقط للمديرين
+            </div>
+            
+            <div class="card">
+                <div class="card-title">المستخدمون الحاليون</div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>اسم المستخدم</th>
+                            <th>المخزن الافتراضي</th>
+                            <th>صلاحية المدير</th>
+                            <th>تاريخ التسجيل</th>
+                            <th>الإجراءات</th>
+                        </tr>
+                    </thead>
+                    <tbody id="usersList">
+                        <!-- سيتم ملؤها بالبيانات -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <div id="storage" class="tab-content">
+            <h2>إدارة المخازن</h2>
+            
+            <div class="alert alert-info">
+                هذه الصفحة متاحة فقط للمديرين
+            </div>
+            
+            <div class="card">
+                <div class="card-title">إضافة مخزن جديد</div>
+                <div class="form-group">
+                    <label for="storageName">اسم المخزن</label>
+                    <input type="text" id="storageName" placeholder="مثال: مخزن أكتوبر">
+                </div>
+                <div class="form-group">
+                    <label for="storageLocation">الموقع</label>
+                    <input type="text" id="storageLocation" placeholder="موقع المخزن">
+                </div>
+                <div class="form-group">
+                    <label for="storageManager">المسؤول</label>
+                    <input type="text" id="storageManager" placeholder="اسم مسؤول المخزن">
+                </div>
+                <div class="form-group">
+                    <label for="storagePhone">هاتف المخزن</label>
+                    <input type="text" id="storagePhone" placeholder="هاتف الاتصال">
+                </div>
+                <button class="btn btn-success" onclick="addStorage()"><i class="fas fa-plus"></i> إضافة المخزن</button>
+            </div>
+            
+            <div class="card">
+                <div class="card-title">قائمة المخازن</div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>اسم المخزن</th>
+                            <th>الموقع</th>
+                            <th>المسؤول</th>
+                            <th>هاتف المخزن</th>
+                            <th>الإجراءات</th>
+                        </tr>
+                    </thead>
+                    <tbody id="storageList">
+                        <!-- سيتم ملؤها بالبيانات -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- نموذج تأكيد الحذف -->
+    <div id="deleteModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('deleteModal')">&times;</span>
+            <h3>تأكيد الحذف</h3>
+            <p id="deleteMessage">هل أنت متأكد من أنك تريد الحذف؟</p>
+            <div style="display: flex; gap: 10px; margin-top: 20px;">
+                <button class="btn btn-full btn-danger" onclick="deleteItem()">نعم، احذف</button>
+                <button class="btn btn-full" onclick="closeModal('deleteModal')">إلغاء</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- نموذج التعديل -->
+    <div id="editModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('editModal')">&times;</span>
+            <h3 id="editModalTitle">تعديل الصنف</h3>
+            <div id="editModalContent">
+                <!-- سيتم ملء المحتوى ديناميكيًا -->
+            </div>
+        </div>
+    </div>
+
+    <!-- نموذج تغيير الصلاحيات -->
+    <div id="permissionModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('permissionModal')">&times;</span>
+            <h3 id="permissionModalTitle">تغيير الصلاحيات</h3>
+            <div class="form-group">
+                <label for="userPermission">صلاحية المستخدم:</label>
+                <select id="userPermission">
+                    <option value="user">مستخدم عادي</option>
+                    <option value="admin">مدير</option>
+                </select>
+            </div>
+            <button class="btn btn-full btn-admin" onclick="saveUserPermission()"><i class="fas fa-save"></i> حفظ التغييرات</button>
+        </div>
+    </div>
+
+    <script>
+        // متغيرات التخزين
+        let products = JSON.parse(localStorage.getItem('construction_products')) || [];
+        let additions = JSON.parse(localStorage.getItem('construction_additions')) || [];
+        let withdrawals = JSON.parse(localStorage.getItem('construction_withdrawals')) || [];
+        let users = JSON.parse(localStorage.getItem('construction_users')) || [
+            { username: 'hamo', password: '205347', storageUnit: 'المخزن الرئيسي', isAdmin: true, registrationDate: new Date().toLocaleDateString('ar-EG') }
+        ];
+        let storages = JSON.parse(localStorage.getItem('construction_storages')) || [
+            { id: 1, name: 'المخزن الرئيسي', location: 'المقر الرئيسي', manager: 'مدير النظام', phone: '01000000000' },
+            { id: 2, name: 'مخزن أكتوبر', location: 'مدينة 6 أكتوبر', manager: 'مسؤول أكتوبر', phone: '01111111111' },
+            { id: 3, name: 'بني سويف', location: 'محافظة بني سويف', manager: 'مسؤول بني سويف', phone: '01222222222' }
+        ];
+        
+        // معلومات المستخدم الحالي
+        let currentUser = null;
+        
+        // متغيرات للحذف
+        let itemToDelete = null;
+        let itemTypeToDelete = null;
+        let userToEdit = null;
+        
+        // تهيئة النظام
+        function initSystem() {
+            // تعيين تاريخ اليوم كقيمة افتراضية لحقول التاريخ
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('addDate').value = today;
+            document.getElementById('withdrawDate').value = today;
+            
+            // تحديث الإحصائيات
+            updateStats();
+            
+            // تحميل البيانات
+            loadProducts();
+            loadAdditions();
+            loadWithdrawals();
+            loadUsers();
+            loadStorages();
+            updateInventory();
+            updateLastTransactions();
+            
+            // ملء قوائم المنتجات في نماذج الإضافة والصرف
+            populateProductSelects();
+            populateStorageSelects();
+            
+            // عرض اسم المستخدم ووحدة التخزين
+            document.getElementById('userDisplayName').textContent = currentUser.username;
+            document.getElementById('storageUnitName').textContent = `المخزن: ${currentUser.storageUnit}`;
+            
+            // التحقق من صلاحية المدير
+            if (currentUser.isAdmin) {
+                document.getElementById('adminBadge').classList.remove('hidden');
+            }
+            
+            // إظهار أو إخفاء أزرار المدير
+            toggleAdminFeatures();
+        }
+        
+        // إظهار أو إخفاء ميزات المدير
+        function toggleAdminFeatures() {
+            const isAdmin = currentUser.isAdmin;
+            
+            // تبويب إدارة المخازن
+            if (!isAdmin) {
+                document.getElementById('storageTab').style.display = 'none';
+            }
+            
+            // تبويب إدارة المستخدمين
+            if (!isAdmin) {
+                const usersTab = document.querySelector('.tab[onclick="openTab(\'users\')"]');
+                if (usersTab) usersTab.style.display = 'none';
+            }
+            
+            // إظهار خيار منح صلاحيات المدير للمديرين فقط
+            if (isAdmin) {
+                document.getElementById('adminCheckboxContainer').style.display = 'block';
+            }
+        }
+        
+        // تحديث الإحصائيات
+        function updateStats() {
+            document.getElementById('totalProducts').textContent = products.length;
+            
+            const totalAdditions = additions.reduce((sum, addition) => sum + addition.quantity, 0);
+            document.getElementById('totalAdditions').textContent = totalAdditions;
+            
+            const totalWithdrawals = withdrawals.reduce((sum, withdrawal) => sum + withdrawal.quantity, 0);
+            document.getElementById('totalWithdrawals').textContent = totalWithdrawals;
+            
+            // حساب المواد المنخفضة
+            const lowStockCount = products.filter(product => {
+                const additionsTotal = additions
+                    .filter(a => a.product === product.name)
+                    .reduce((sum, a) => sum + a.quantity, 0);
+                
+                const withdrawalsTotal = withdrawals
+                    .filter(w => w.product === product.name)
+                    .reduce((sum, w) => sum + w.quantity, 0);
+                
+                const remaining = additionsTotal - withdrawalsTotal;
+                return remaining <= product.minStock;
+            }).length;
+            
+            document.getElementById('lowStock').textContent = lowStockCount;
+        }
+        
+        // تحميل المواد
+        function loadProducts() {
+            const productsList = document.getElementById('productsList');
+            productsList.innerHTML = '';
+            
+            if (products.length === 0) {
+                productsList.innerHTML = '<tr><td colspan="6" style="text-align: center;">لا توجد مواد مسجلة</td></tr>';
+                return;
+            }
+            
+            products.forEach(product => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${product.name}</td>
+                    <td>${product.unit}</td>
+                    <td>${product.category}</td>
+                    <td>${product.minStock}</td>
+                    <td>${product.notes || '-'}</td>
+                    <td class="action-buttons">
+                        <button class="btn btn-edit btn-sm" onclick="editProduct(${product.id})"><i class="fas fa-edit"></i></button>
+                        <button class="btn btn-danger btn-sm" onclick="confirmDelete(${product.id}, 'product')"><i class="fas fa-trash"></i></button>
+                    </td>
+                `;
+                productsList.appendChild(row);
+            });
+        }
+        
+        // تحميل الإضافات
+        function loadAdditions() {
+            const additionsList = document.getElementById('additionsList');
+            additionsList.innerHTML = '';
+            
+            if (additions.length === 0) {
+                additionsList.innerHTML = '<tr><td colspan="8" style="text-align: center;">لا توجد إضافات مسجلة</td></tr>';
+                return;
+            }
+            
+            // ترتيب الإضافات من الأحدث إلى الأقدم
+            const sortedAdditions = [...additions].sort((a, b) => new Date(b.date) - new Date(a.date));
+            
+            sortedAdditions.forEach(addition => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${addition.date}</td>
+                    <td><span class="storage-badge">${addition.storage}</span></td>
+                    <td>${addition.product}</td>
+                    <td>${addition.quantity}</td>
+                    <td>${addition.price}</td>
+                    <td>${addition.quantity * addition.price}</td>
+                    <td>${addition.supplier}</td>
+                    <td class="action-buttons">
+                        <button class="btn btn-edit btn-sm" onclick="editAddition(${addition.id})"><i class="fas fa-edit"></i></button>
+                        <button class="btn btn-danger btn-sm" onclick="confirmDelete(${addition.id}, 'addition')"><i class="fas fa-trash"></i></button>
+                    </td>
+                `;
+                additionsList.appendChild(row);
+            });
+        }
+        
+        // تحميل الصرف
+        function loadWithdrawals() {
+            const withdrawalsList = document.getElementById('withdrawalsList');
+            withdrawalsList.innerHTML = '';
+            
+            if (withdrawals.length === 0) {
+                withdrawalsList.innerHTML = '<tr><td colspan="7" style="text-align: center;">لا توجد عمليات صرف مسجلة</td></tr>';
+                return;
+            }
+            
+            // ترتيب الصرف من الأحدث إلى الأقدم
+            const sortedWithdrawals = [...withdrawals].sort((a, b) => new Date(b.date) - new Date(a.date));
+            
+            sortedWithdrawals.forEach(withdrawal => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${withdrawal.date}</td>
+                    <td><span class="storage-badge">${withdrawal.storage}</span></td>
+                    <td>${withdrawal.product}</td>
+                    <td>${withdrawal.quantity}</td>
+                    <td>${withdrawal.receiver}</td>
+                    <td>${withdrawal.doc || '-'}</td>
+                    <td class="action-buttons">
+                        <button class="btn btn-edit btn-sm" onclick="editWithdrawal(${withdrawal.id})"><i class="fas fa-edit"></i></button>
+                        <button class="btn btn-danger btn-sm" onclick="confirmDelete(${withdrawal.id}, 'withdrawal')"><i class="fas fa-trash"></i></button>
+                    </td>
+                `;
+                withdrawalsList.appendChild(row);
+            });
+        }
+        
+        // تحميل المستخدمين
+        function loadUsers() {
+            const usersList = document.getElementById('usersList');
+            usersList.innerHTML = '';
+            
+            if (users.length === 0) {
+                usersList.innerHTML = '<tr><td colspan="5" style="text-align: center;">لا يوجد مستخدمون مسجلون</td></tr>';
+                return;
+            }
+            
+            users.forEach(user => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${user.username} ${user.isAdmin ? '<span class="admin-badge">مدير</span>' : ''}</td>
+                    <td>${user.storageUnit}</td>
+                    <td>${user.isAdmin ? 'نعم' : 'لا'}</td>
+                    <td>${user.registrationDate || 'غير معروف'}</td>
+                    <td class="action-buttons">
+                        ${user.username !== currentUser.username ? `
+                            <button class="btn btn-admin btn-sm" onclick="editUserPermission('${user.username}')"><i class="fas fa-user-cog"></i></button>
+                            <button class="btn btn-danger btn-sm" onclick="confirmDeleteUser('${user.username}')"><i class="fas fa-trash"></i></button>
+                        ` : ''}
+                    </td>
+                `;
+                usersList.appendChild(row);
+            });
+        }
+        
+        // تحميل المخازن
+        function loadStorages() {
+            const storageList = document.getElementById('storageList');
+            const storageSelect = document.getElementById('storageUnit');
+            const addStorageSelect = document.getElementById('addStorage');
+            const withdrawStorageSelect = document.getElementById('withdrawStorage');
+            const inventoryStorageSelect = document.getElementById('inventoryStorage');
+            const newStorageUnitSelect = document.getElementById('newStorageUnit');
+            
+            // تفريغ القوائم
+            storageList.innerHTML = '';
+            storageSelect.innerHTML = '';
+            addStorageSelect.innerHTML = '';
+            withdrawStorageSelect.innerHTML = '';
+            inventoryStorageSelect.innerHTML = '';
+            newStorageUnitSelect.innerHTML = '';
+            
+            if (storages.length === 0) {
+                storageList.innerHTML = '<tr><td colspan="5" style="text-align: center;">لا توجد مخازن مسجلة</td></tr>';
+                
+                const option = document.createElement('option');
+                option.value = '';
+                option.textContent = 'لا توجد مخازن مسجلة';
+                storageSelect.appendChild(option);
+                return;
+            }
+            
+            // ملء قائمة المخازن
+            storages.forEach(storage => {
+                // قائمة العرض
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${storage.name}</td>
+                    <td>${storage.location}</td>
+                    <td>${storage.manager}</td>
+                    <td>${storage.phone}</td>
+                    <td class="action-buttons">
+                        <button class="btn btn-edit btn-sm" onclick="editStorage(${storage.id})"><i class="fas fa-edit"></i></button>
+                        <button class="btn btn-danger btn-sm" onclick="confirmDeleteStorage(${storage.id})"><i class="fas fa-trash"></i></button>
+                    </td>
+                `;
+                storageList.appendChild(row);
+                
+                // القوائم المنسدلة
+                const option = document.createElement('option');
+                option.value = storage.name;
+                option.textContent = storage.name;
+                
+                storageSelect.appendChild(option.cloneNode(true));
+                addStorageSelect.appendChild(option.cloneNode(true));
+                withdrawStorageSelect.appendChild(option.cloneNode(true));
+                inventoryStorageSelect.appendChild(option.cloneNode(true));
+                newStorageUnitSelect.appendChild(option.cloneNode(true));
+            });
+        }
+        
+        // تحديث المخزون
+        function updateInventory() {
+            const inventorySummary = document.getElementById('inventorySummary');
+            const lowStockItems = document.getElementById('lowStockItems');
+            const selectedStorage = document.getElementById('inventoryStorage').value;
+            
+            inventorySummary.innerHTML = '';
+            lowStockItems.innerHTML = '';
+            
+            if (products.length === 0) {
+                inventorySummary.innerHTML = '<tr><td colspan="6" style="text-align: center;">لا توجد مواد مسجلة</td></tr>';
+                lowStockItems.innerHTML = '<tr><td colspan="4" style="text-align: center;">لا توجد مواد منخفضة</td></tr>';
+                return;
+            }
+            
+            products.forEach(product => {
+                const additionsTotal = additions
+                    .filter(a => a.product === product.name && (selectedStorage === '' || a.storage === selectedStorage))
+                    .reduce((sum, a) => sum + a.quantity, 0);
+                
+                const withdrawalsTotal = withdrawals
+                    .filter(w => w.product === product.name && (selectedStorage === '' || w.storage === selectedStorage))
+                    .reduce((sum, w) => sum + w.quantity, 0);
+                
+                const remaining = additionsTotal - withdrawalsTotal;
+                
+                let status = 'status-good';
+                let statusText = 'جيد';
+                
+                if (remaining <= 0) {
+                    status = 'status-danger';
+                    statusText = 'نفذ';
+                } else if (remaining <= product.minStock) {
+                    status = 'status-warning';
+                    statusText = 'منخفض';
+                }
+                
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${product.name}</td>
+                    <td>${additionsTotal}</td>
+                    <td>${withdrawalsTotal}</td>
+                    <td>${remaining}</td>
+                    <td>${product.minStock}</td>
+                    <td class="${status}">${statusText}</td>
+                `;
+                inventorySummary.appendChild(row);
+                
+                // إضافة إلى قائمة المواد المنخفضة إذا لزم الأمر
+                if (remaining <= product.minStock) {
+                    const lowStockRow = document.createElement('tr');
+                    lowStockRow.innerHTML = `
+                        <td>${product.name}</td>
+                        <td>${remaining}</td>
+                        <td>${product.minStock}</td>
+                        <td class="status-danger">${remaining <= 0 ? 'نفذ' : 'أطلب توريد'}</td>
+                    `;
+                    lowStockItems.appendChild(lowStockRow);
+                }
+            });
+            
+            if (lowStockItems.innerHTML === '') {
+                lowStockItems.innerHTML = '<tr><td colspan="4" style="text-align: center;">لا توجد مواد منخفضة</td></tr>';
+            }
+        }
+        
+        // تحديث آخر الحركات
+        function updateLastTransactions() {
+            const lastTransactions = document.getElementById('lastTransactions');
+            lastTransactions.innerHTML = '';
+            
+            // جمع جميع الحركات (إضافات وصرف)
+            const allTransactions = [
+                ...additions.map(a => ({ ...a, type: 'إضافة', date: a.date })),
+                ...withdrawals.map(w => ({ ...w, type: 'صرف', date: w.date }))
+            ];
+            
+            // ترتيب من الأحدث إلى الأقدم
+            allTransactions.sort((a, b) => new Date(b.date) - new Date(a.date));
+            
+            // أخذ آخر 5 حركات
+            const recentTransactions = allTransactions.slice(0, 5);
+            
+            if (recentTransactions.length === 0) {
+                lastTransactions.innerHTML = '<tr><td colspan="6" style="text-align: center;">لا توجد حركات مسجلة</td></tr>';
+                return;
+            }
+            
+            recentTransactions.forEach(transaction => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${transaction.date}</td>
+                    <td>${transaction.type}</td>
+                    <td>${transaction.product}</td>
+                    <td>${transaction.quantity}</td>
+                    <td><span class="storage-badge">${transaction.storage}</span></td>
+                    <td class="action-buttons">
+                        <button class="btn btn-edit btn-sm" onclick="editTransaction(${transaction.id}, '${transaction.type === 'إضافة' ? 'addition' : 'withdrawal'}')"><i class="fas fa-edit"></i></button>
+                        <button class="btn btn-danger btn-sm" onclick="confirmDelete(${transaction.id}, '${transaction.type === 'إضافة' ? 'addition' : 'withdrawal'}')"><i class="fas fa-trash"></i></button>
+                    </td>
+                `;
+                lastTransactions.appendChild(row);
+            });
+        }
+        
+        // ملء قوائم المنتجات في النماذج
+        function populateProductSelects() {
+            const addProductSelect = document.getElementById('addProduct');
+            const withdrawProductSelect = document.getElementById('withdrawProduct');
+            
+            addProductSelect.innerHTML = '';
+            withdrawProductSelect.innerHTML = '';
+            
+            if (products.length === 0) {
+                const option = document.createElement('option');
+                option.value = '';
+                option.textContent = 'لا توجد مواد مسجلة';
+                addProductSelect.appendChild(option);
+                withdrawProductSelect.appendChild(option.cloneNode(true));
+                return;
+            }
+            
+            products.forEach(product => {
+                const option = document.createElement('option');
+                option.value = product.name;
+                option.textContent = product.name;
+                addProductSelect.appendChild(option);
+                withdrawProductSelect.appendChild(option.cloneNode(true));
+            });
+        }
+        
+        // ملء قوائم المخازن في النماذج
+        function populateStorageSelects() {
+            const storageSelect = document.getElementById('storageUnit');
+            const addStorageSelect = document.getElementById('addStorage');
+            const withdrawStorageSelect = document.getElementById('withdrawStorage');
+            const inventoryStorageSelect = document.getElementById('inventoryStorage');
+            const newStorageUnitSelect = document.getElementById('newStorageUnit');
+            
+            // تفريغ القوائم
+            storageSelect.innerHTML = '';
+            addStorageSelect.innerHTML = '';
+            withdrawStorageSelect.innerHTML = '';
+            inventoryStorageSelect.innerHTML = '';
+            newStorageUnitSelect.innerHTML = '';
+            
+            if (storages.length === 0) {
+                const option = document.createElement('option');
+                option.value = '';
+                option.textContent = 'لا توجد مخازن مسجلة';
+                storageSelect.appendChild(option);
+                return;
+            }
+            
+            // ملء القوائم
+            storages.forEach(storage => {
+                const option = document.createElement('option');
+                option.value = storage.name;
+                option.textContent = storage.name;
+                
+                storageSelect.appendChild(option.cloneNode(true));
+                addStorageSelect.appendChild(option.cloneNode(true));
+                withdrawStorageSelect.appendChild(option.cloneNode(true));
+                inventoryStorageSelect.appendChild(option.cloneNode(true));
+                newStorageUnitSelect.appendChild(option.cloneNode(true));
+            });
+            
+            // تعيين المخزن الافتراضي للمستخدم الحالي
+            if (currentUser.storageUnit) {
+                storageSelect.value = currentUser.storageUnit;
+            }
+        }
+        
+        // إضافة مادة جديدة
+        function addProduct() {
+            const name = document.getElementById('productName').value.trim();
+            const unit = document.getElementById('productUnit').value;
+            const minStock = parseInt(document.getElementById('productMinStock').value);
+            const category = document.getElementById('productCategory').value;
+            const notes = document.getElementById('productNotes').value.trim();
+            
+            if (!name || isNaN(minStock) || minStock < 0) {
+                alert('يرجى ملء جميع الحقول المطلوبة بشكل صحيح');
+                return;
+            }
+            
+            // التأكد من أن الاسم غير مكرر
+            if (products.some(p => p.name.toLowerCase() === name.toLowerCase())) {
+                alert('هذه المادة مسجلة مسبقاً');
+                return;
+            }
+            
+            const newProduct = {
+                id: Date.now(), // استخدام الطابع الزمني كمعرف فريد
+                name,
+                unit,
+                minStock,
+                category,
+                notes
+            };
+            
+            products.push(newProduct);
+            saveData();
+            
+            // إعادة تعيين الحقول
+            document.getElementById('productName').value = '';
+            document.getElementById('productMinStock').value = '';
+            document.getElementById('productNotes').value = '';
+            
+            // تحديث الواجهة
+            loadProducts();
+            populateProductSelects();
+            updateStats();
+            updateInventory();
+            
+            alert('تمت إضافة المادة بنجاح!');
+        }
+        
+        // إضافة حركة إضافة
+        function addAddition() {
+            const date = document.getElementById('addDate').value;
+            const storage = document.getElementById('addStorage').value;
+            const product = document.getElementById('addProduct').value;
+            const quantity = parseInt(document.getElementById('addQuantity').value);
+            const price = parseFloat(document.getElementById('addPrice').value);
+            const supplier = document.getElementById('addSupplier').value.trim();
+            const doc = document.getElementById('addDoc').value.trim();
+            
+            if (!date || !storage || !product || isNaN(quantity) || quantity <= 0 || isNaN(price) || price < 0 || !supplier) {
+                alert('يرجى ملء جميع الحقول المطلوبة بشكل صحيح');
+                return;
+            }
+            
+            const newAddition = {
+                id: Date.now(),
+                date,
+                storage,
+                product,
+                quantity,
+                price,
+                supplier,
+                doc: doc || '-'
+            };
+            
+            additions.push(newAddition);
+            saveData();
+            
+            // إعادة تعيين الحقول
+            document.getElementById('addQuantity').value = '';
+            document.getElementById('addPrice').value = '';
+            document.getElementById('addSupplier').value = '';
+            document.getElementById('addDoc').value = '';
+            
+            // تحديث الواجهة
+            loadAdditions();
+            updateStats();
+            updateInventory();
+            updateLastTransactions();
+            
+            alert('تم تسجيل الإضافة بنجاح!');
+        }
+        
+        // إضافة حركة صرف
+        function addWithdrawal() {
+            const date = document.getElementById('withdrawDate').value;
+            const storage = document.getElementById('withdrawStorage').value;
+            const product = document.getElementById('withdrawProduct').value;
+            const quantity = parseInt(document.getElementById('withdrawQuantity').value);
+            const receiver = document.getElementById('withdrawReceiver').value.trim();
+            const doc = document.getElementById('withdrawDoc').value.trim();
+            
+            if (!date || !storage || !product || isNaN(quantity) || quantity <= 0 || !receiver) {
+                alert('يرجى ملء جميع الحقول المطلوبة بشكل صحيح');
+                return;
+            }
+            
+            // التحقق من وجود كمية كافية في المخزون
+            const additionsTotal = additions
+                .filter(a => a.product === product && a.storage === storage)
+                .reduce((sum, a) => sum + a.quantity, 0);
+            
+            const withdrawalsTotal = withdrawals
+                .filter(w => w.product === product && w.storage === storage)
+                .reduce((sum, w) => sum + w.quantity, 0);
+            
+            const remaining = additionsTotal - withdrawalsTotal;
+            
+            if (quantity > remaining) {
+                alert(`الكمية المطلوبة (${quantity}) تتجاوز الكمية المتاحة (${remaining}) في المخزن المحدد`);
+                return;
+            }
+            
+            const newWithdrawal = {
+                id: Date.now(),
+                date,
+                storage,
+                product,
+                quantity,
+                receiver,
+                doc: doc || '-'
+            };
+            
+            withdrawals.push(newWithdrawal);
+            saveData();
+            
+            // إعادة تعيين الحقول
+            document.getElementById('withdrawQuantity').value = '';
+            document.getElementById('withdrawReceiver').value = '';
+            document.getElementById('withdrawDoc').value = '';
+            
+            // تحديث الواجهة
+            loadWithdrawals();
+            updateStats();
+            updateInventory();
+            updateLastTransactions();
+            
+            alert('تم تسجيل الصرف بنجاح!');
+        }
+        
+        // إضافة مخزن جديد
+        function addStorage() {
+            const name = document.getElementById('storageName').value.trim();
+            const location = document.getElementById('storageLocation').value.trim();
+            const manager = document.getElementById('storageManager').value.trim();
+            const phone = document.getElementById('storagePhone').value.trim();
+            
+            if (!name || !location || !manager) {
+                alert('يرجى ملء جميع الحقول المطلوبة');
+                return;
+            }
+            
+            // التأكد من أن اسم المخزن غير مكرر
+            if (storages.some(s => s.name.toLowerCase() === name.toLowerCase())) {
+                alert('هذا المخزن مسجل مسبقاً');
+                return;
+            }
+            
+            const newStorage = {
+                id: Date.now(),
+                name,
+                location,
+                manager,
+                phone
+            };
+            
+            storages.push(newStorage);
+            saveData();
+            
+            // إعادة تعيين الحقول
+            document.getElementById('storageName').value = '';
+            document.getElementById('storageLocation').value = '';
+            document.getElementById('storageManager').value = '';
+            document.getElementById('storagePhone').value = '';
+            
+            // تحديث الواجهة
+            loadStorages();
+            populateStorageSelects();
+            
+            alert('تمت إضافة المخزن بنجاح!');
+        }
+        
+        // حفظ البيانات في localStorage
+        function saveData() {
+            localStorage.setItem('construction_products', JSON.stringify(products));
+            localStorage.setItem('construction_additions', JSON.stringify(additions));
+            localStorage.setItem('construction_withdrawals', JSON.stringify(withdrawals));
+            localStorage.setItem('construction_users', JSON.stringify(users));
+            localStorage.setItem('construction_storages', JSON.stringify(storages));
+        }
+        
+        // البحث عن مادة
+        function searchProduct() {
+            const searchTerm = document.getElementById('searchInput').value.trim().toLowerCase();
+            const resultsDiv = document.getElementById('searchResults');
+            
+            if (searchTerm.length < 1) {
+                resultsDiv.innerHTML = '<p>اكتب اسم مادة في مربع البحث لعرض النتائج</p>';
+                return;
+            }
+            
+            const foundProducts = products.filter(product => 
+                product.name.toLowerCase().includes(searchTerm)
+            );
+            
+            if (foundProducts.length === 0) {
+                resultsDiv.innerHTML = '<p class="alert alert-info">لا توجد نتائج للبحث. حاول بكلمات أخرى.</p>';
+                return;
+            }
+            
+            let resultsHTML = '<table><thead><tr><th>المادة</th><th>الوحدة</th><th>المخزون</th><th>الحالة</th></tr></thead><tbody>';
+            
+            foundProducts.forEach(product => {
+                const additionsTotal = additions
+                    .filter(a => a.product === product.name)
+                    .reduce((sum, a) => sum + a.quantity, 0);
+                
+                const withdrawalsTotal = withdrawals
+                    .filter(w => w.product === product.name)
+                    .reduce((sum, w) => sum + w.quantity, 0);
+                
+                const remaining = additionsTotal - withdrawalsTotal;
+                
+                let status = 'status-good';
+                let statusText = 'جيد';
+                
+                if (remaining <= 0) {
+                    status = 'status-danger';
+                    statusText = 'نفذ';
+                } else if (remaining <= product.minStock) {
+                    status = 'status-warning';
+                    statusText = 'منخفض';
+                }
+                
+                resultsHTML += `
+                    <tr>
+                        <td>${product.name}</td>
+                        <td>${product.unit}</td>
+                        <td>${remaining}</td>
+                        <td class="${status}">${statusText}</td>
+                    </tr>
+                `;
+            });
+            
+            resultsHTML += '</tbody></table>';
+            resultsDiv.innerHTML = resultsHTML;
+        }
+        
+        // تأكيد الحذف
+        function confirmDelete(id, type) {
+            itemToDelete = id;
+            itemTypeToDelete = type;
+            
+            const modal = document.getElementById('deleteModal');
+            const message = document.getElementById('deleteMessage');
+            
+            message.innerHTML = `هل أنت متأكد من أنك تريد الحذف؟<br><strong>هذا الإجراء لا يمكن التراجع عنه.</strong>`;
+            
+            modal.style.display = 'block';
+        }
+        
+        // تأكيد حذف المستخدم
+        function confirmDeleteUser(username) {
+            itemToDelete = username;
+            itemTypeToDelete = 'user';
+            
+            const modal = document.getElementById('deleteModal');
+            const message = document.getElementById('deleteMessage');
+            
+            message.innerHTML = `هل أنت متأكد من أنك تريد حذف المستخدم "${username}"؟<br><strong>هذا الإجراء لا يمكن التراجع عنه.</strong>`;
+            
+            modal.style.display = 'block';
+        }
+        
+        // تأكيد حذف المخزن
+        function confirmDeleteStorage(id) {
+            itemToDelete = id;
+            itemTypeToDelete = 'storage';
+            
+            const modal = document.getElementById('deleteModal');
+            const message = document.getElementById('deleteMessage');
+            
+            message.innerHTML = `هل أنت متأكد من أنك تريد حذف المخزن؟<br><strong>هذا الإجراء لا يمكن التراجع عنه.</strong>`;
+            
+            modal.style.display = 'block';
+        }
+        
+        // تنفيذ الحذف
+        function deleteItem() {
+            if (itemTypeToDelete === 'product') {
+                // حذف مادة
+                const productIndex = products.findIndex(p => p.id === itemToDelete);
+                if (productIndex !== -1) {
+                    const productName = products[productIndex].name;
+                    
+                    // التحقق من وجود حركات لهذه المادة
+                    const hasAdditions = additions.some(a => a.product === productName);
+                    const hasWithdrawals = withdrawals.some(w => w.product === productName);
+                    
+                    if (hasAdditions || hasWithdrawals) {
+                        alert('لا يمكن حذف هذه المادة لأنها مرتبطة بحركات سابقة. يمكنك تعطيلها بدلاً من ذلك.');
+                        closeModal('deleteModal');
+                        return;
+                    }
+                    
+                    products.splice(productIndex, 1);
+                    alert('تم حذف المادة بنجاح!');
+                }
+            } else if (itemTypeToDelete === 'addition') {
+                // حذف إضافة
+                additions = additions.filter(a => a.id !== itemToDelete);
+                alert('تم حذف سجل الإضافة بنجاح!');
+            } else if (itemTypeToDelete === 'withdrawal') {
+                // حذف صرف
+                withdrawals = withdrawals.filter(w => w.id !== itemToDelete);
+                alert('تم حذف سجل الصرف بنجاح!');
+            } else if (itemTypeToDelete === 'user') {
+                // حذف مستخدم
+                users = users.filter(u => u.username !== itemToDelete);
+                alert('تم حذف المستخدم بنجاح!');
+            } else if (itemTypeToDelete === 'storage') {
+                // حذف مخزن
+                const storageIndex = storages.findIndex(s => s.id === itemToDelete);
+                if (storageIndex !== -1) {
+                    const storageName = storages[storageIndex].name;
+                    
+                    // التحقق من وجود حركات لهذا المخزن
+                    const hasAdditions = additions.some(a => a.storage === storageName);
+                    const hasWithdrawals = withdrawals.some(w => w.storage === storageName);
+                    
+                    if (hasAdditions || hasWithdrawals) {
+                        alert('لا يمكن حذف هذا المخزن لأنه مرتبط بحركات سابقة.');
+                        closeModal('deleteModal');
+                        return;
+                    }
+                    
+                    storages.splice(storageIndex, 1);
+                    alert('تم حذف المخزن بنجاح!');
+                }
+            }
+            
+            saveData();
+            closeModal('deleteModal');
+            
+            // تحديث الواجهة
+            loadProducts();
+            loadAdditions();
+            loadWithdrawals();
+            loadUsers();
+            loadStorages();
+            populateProductSelects();
+            populateStorageSelects();
+            updateStats();
+            updateInventory();
+            updateLastTransactions();
+        }
+        
+        // تعديل مادة
+        function editProduct(id) {
+            const product = products.find(p => p.id === id);
+            if (!product) return;
+            
+            const modal = document.getElementById('editModal');
+            const title = document.getElementById('editModalTitle');
+            const content = document.getElementById('editModalContent');
+            
+            title.textContent = `تعديل المادة: ${product.name}`;
+            
+            content.innerHTML = `
+                <div class="form-group">
+                    <label for="editProductName">اسم المادة</label>
+                    <input type="text" id="editProductName" value="${product.name}" placeholder="اسم المادة">
+                </div>
+                <div class="form-group">
+                    <label for="editProductUnit">الوحدة</label>
+                    <select id="editProductUnit">
+                        <option value="كجم" ${product.unit === 'كجم' ? 'selected' : ''}>كجم</option>
+                        <option value="شيكارة" ${product.unit === 'شيكارة' ? 'selected' : ''}>شيكارة</option>
+                        <option value="طن" ${product.unit === 'طن' ? 'selected' : ''}>طن</option>
+                        <option value="متر" ${product.unit === 'متر' ? 'selected' : ''}>متر</option>
+                        <option value="متر مكعب" ${product.unit === 'متر مكعب' ? 'selected' : ''}>متر مكعب</option>
+                        <option value="لتر" ${product.unit === 'لتر' ? 'selected' : ''}>لتر</option>
+                        <option value="علبة" ${product.unit === 'علبة' ? 'selected' : ''}>علبة</option>
+                        <option value="كيس" ${product.unit === 'كيس' ? 'selected' : ''}>كيس</option>
+                        <option value="قطعة" ${product.unit === 'قطعة' ? 'selected' : ''}>قطعة</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="editProductMinStock">حد إعادة الطلب</label>
+                    <input type="number" id="editProductMinStock" value="${product.minStock}" placeholder="الحد الأدنى للمخزون">
+                </div>
+                <div class="form-group">
+                    <label for="editProductCategory">الفئة</label>
+                    <select id="editProductCategory">
+                        <option value="مواد بناء" ${product.category === 'مواد بناء' ? 'selected' : ''}>مواد بناء</option>
+                        <option value="دهانات" ${product.category === 'دهانات' ? 'selected' : ''}>دهانات</option>
+                        <option value="أدوات" ${product.category === 'أدوات' ? 'selected' : ''}>أدوات</option>
+                        <option value="كهرباء" ${product.category === 'كهرباء' ? 'selected' : ''}>كهرباء</option>
+                        <option value="سباكة" ${product.category === 'سباكة' ? 'selected' : ''}>سباكة</option>
+                        <option value="أخرى" ${product.category === 'أخرى' ? 'selected' : ''}>أخرى</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="editProductNotes">ملاحظات</label>
+                    <input type="text" id="editProductNotes" value="${product.notes || ''}" placeholder="ملاحظات إضافية">
+                </div>
+                <button class="btn btn-success btn-full" onclick="saveProduct(${id})"><i class="fas fa-save"></i> حفظ التعديلات</button>
+            `;
+            
+            modal.style.display = 'block';
+        }
+        
+        // حفظ التعديلات على المادة
+        function saveProduct(id) {
+            const name = document.getElementById('editProductName').value.trim();
+            const unit = document.getElementById('editProductUnit').value;
+            const minStock = parseInt(document.getElementById('editProductMinStock').value);
+            const category = document.getElementById('editProductCategory').value;
+            const notes = document.getElementById('editProductNotes').value.trim();
+            
+            if (!name || isNaN(minStock) || minStock < 0) {
+                alert('يرجى ملء جميع الحقول المطلوبة بشكل صحيح');
+                return;
+            }
+            
+            const index = products.findIndex(p => p.id === id);
+            if (index !== -1) {
+                // إذا تم تغيير الاسم، التحقق من عدم التكرار
+                if (name !== products[index].name && products.some(p => p.name.toLowerCase() === name.toLowerCase())) {
+                    alert('هذا الاسم مسجل مسبقاً');
+                    return;
+                }
+                
+                products[index] = { ...products[index], name, unit, minStock, category, notes };
+                saveData();
+                alert('تم تحديث المادة بنجاح!');
+                closeModal('editModal');
+                
+                // تحديث الواجهة
+                loadProducts();
+                populateProductSelects();
+                updateInventory();
+            }
+        }
+        
+        // تعديل إضافة
+        function editAddition(id) {
+            const addition = additions.find(a => a.id === id);
+            if (!addition) return;
+            
+            const modal = document.getElementById('editModal');
+            const title = document.getElementById('editModalTitle');
+            const content = document.getElementById('editModalContent');
+            
+            title.textContent = `تعديل الإضافة: ${addition.product}`;
+            
+            content.innerHTML = `
+                <div class="form-group">
+                    <label for="editAddDate">التاريخ</label>
+                    <input type="date" id="editAddDate" value="${addition.date}">
+                </div>
+                <div class="form-group">
+                    <label for="editAddStorage">المخزن</label>
+                    <select id="editAddStorage">
+                        ${storages.map(s => `<option value="${s.name}" ${s.name === addition.storage ? 'selected' : ''}>${s.name}</option>`).join('')}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="editAddProduct">المادة</label>
+                    <select id="editAddProduct">
+                        ${products.map(p => `<option value="${p.name}" ${p.name === addition.product ? 'selected' : ''}>${p.name}</option>`).join('')}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="editAddQuantity">الكمية</label>
+                    <input type="number" id="editAddQuantity" value="${addition.quantity}" placeholder="الكمية المضافة">
+                </div>
+                <div class="form-group">
+                    <label for="editAddPrice">سعر الوحدة</label>
+                    <input type="number" id="editAddPrice" value="${addition.price}" placeholder="سعر الوحدة" step="0.01">
+                </div>
+                <div class="form-group">
+                    <label for="editAddSupplier">المورد</label>
+                    <input type="text" id="editAddSupplier" value="${addition.supplier}" placeholder="اسم المورد">
+                </div>
+                <div class="form-group">
+                    <label for="editAddDoc">رقم المستند</label>
+                    <input type="text" id="editAddDoc" value="${addition.doc}" placeholder="رقم المستند">
+                </div>
+                <button class="btn btn-success btn-full" onclick="saveAddition(${id})"><i class="fas fa-save"></i> حفظ التعديلات</button>
+            `;
+            
+            modal.style.display = 'block';
+        }
+        
+        // حفظ التعديلات على الإضافة
+        function saveAddition(id) {
+            const date = document.getElementById('editAddDate').value;
+            const storage = document.getElementById('editAddStorage').value;
+            const product = document.getElementById('editAddProduct').value;
+            const quantity = parseInt(document.getElementById('editAddQuantity').value);
+            const price = parseFloat(document.getElementById('editAddPrice').value);
+            const supplier = document.getElementById('editAddSupplier').value.trim();
+            const doc = document.getElementById('editAddDoc').value.trim();
+            
+            if (!date || !storage || !product || isNaN(quantity) || quantity <= 0 || isNaN(price) || price < 0 || !supplier) {
+                alert('يرجى ملء جميع الحقول المطلوبة بشكل صحيح');
+                return;
+            }
+            
+            const index = additions.findIndex(a => a.id === id);
+            if (index !== -1) {
+                additions[index] = { ...additions[index], date, storage, product, quantity, price, supplier, doc: doc || '-' };
+                saveData();
+                alert('تم تحديث الإضافة بنجاح!');
+                closeModal('editModal');
+                
+                // تحديث الواجهة
+                loadAdditions();
+                updateStats();
+                updateInventory();
+                updateLastTransactions();
+            }
+        }
+        
+        // تعديل صرف
+        function editWithdrawal(id) {
+            const withdrawal = withdrawals.find(w => w.id === id);
+            if (!withdrawal) return;
+            
+            const modal = document.getElementById('editModal');
+            const title = document.getElementById('editModalTitle');
+            const content = document.getElementById('editModalContent');
+            
+            title.textContent = `تعديل الصرف: ${withdrawal.product}`;
+            
+            content.innerHTML = `
+                <div class="form-group">
+                    <label for="editWithdrawDate">التاريخ</label>
+                    <input type="date" id="editWithdrawDate" value="${withdrawal.date}">
+                </div>
+                <div class="form-group">
+                    <label for="editWithdrawStorage">المخزن</label>
+                    <select id="editWithdrawStorage">
+                        ${storages.map(s => `<option value="${s.name}" ${s.name === withdrawal.storage ? 'selected' : ''}>${s.name}</option>`).join('')}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="editWithdrawProduct">المادة</label>
+                    <select id="editWithdrawProduct">
+                        ${products.map(p => `<option value="${p.name}" ${p.name === withdrawal.product ? 'selected' : ''}>${p.name}</option>`).join('')}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="editWithdrawQuantity">الكمية</label>
+                    <input type="number" id="editWithdrawQuantity" value="${withdrawal.quantity}" placeholder="الكمية المصروفة">
+                </div>
+                <div class="form-group">
+                    <label for="editWithdrawReceiver">المستلم/المشروع</label>
+                    <input type="text" id="editWithdrawReceiver" value="${withdrawal.receiver}" placeholder="اسم المستلم أو المشروع">
+                </div>
+                <div class="form-group">
+                    <label for="editWithdrawDoc">رقم المستند</label>
+                    <input type="text" id="editWithdrawDoc" value="${withdrawal.doc}" placeholder="رقم المستند">
+                </div>
+                <button class="btn btn-success btn-full" onclick="saveWithdrawal(${id})"><i class="fas fa-save"></i> حفظ التعديلات</button>
+            `;
+            
+            modal.style.display = 'block';
+        }
+        
+        // حفظ التعديلات على الصرف
+        function saveWithdrawal(id) {
+            const date = document.getElementById('editWithdrawDate').value;
+            const storage = document.getElementById('editWithdrawStorage').value;
+            const product = document.getElementById('editWithdrawProduct').value;
+            const quantity = parseInt(document.getElementById('editWithdrawQuantity').value);
+            const receiver = document.getElementById('editWithdrawReceiver').value.trim();
+            const doc = document.getElementById('editWithdrawDoc').value.trim();
+            
+            if (!date || !storage || !product || isNaN(quantity) || quantity <= 0 || !receiver) {
+                alert('يرجى ملء جميع الحقول المطلوبة بشكل صحيح');
+                return;
+            }
+            
+            // التحقق من وجود كمية كافية في المخزون (باستثناء الكمية الحالية)
+            const additionsTotal = additions
+                .filter(a => a.product === product && a.storage === storage)
+                .reduce((sum, a) => sum + a.quantity, 0);
+            
+            const currentWithdrawal = withdrawals.find(w => w.id === id);
+            const otherWithdrawalsTotal = withdrawals
+                .filter(w => w.product === product && w.storage === storage && w.id !== id)
+                .reduce((sum, w) => sum + w.quantity, 0);
+            
+            const remaining = additionsTotal - otherWithdrawalsTotal;
+            
+            if (quantity > remaining) {
+                alert(`الكمية المطلوبة (${quantity}) تتجاوز الكمية المتاحة (${remaining}) في المخزن المحدد`);
+                return;
+            }
+            
+            const index = withdrawals.findIndex(w => w.id === id);
+            if (index !== -1) {
+                withdrawals[index] = { ...withdrawals[index], date, storage, product, quantity, receiver, doc: doc || '-' };
+                saveData();
+                alert('تم تحديث الصرف بنجاح!');
+                closeModal('editModal');
+                
+                // تحديث الواجهة
+                loadWithdrawals();
+                updateStats();
+                updateInventory();
+                updateLastTransactions();
+            }
+        }
+        
+        // تعديل مخزن
+        function editStorage(id) {
+            const storage = storages.find(s => s.id === id);
+            if (!storage) return;
+            
+            const modal = document.getElementById('editModal');
+            const title = document.getElementById('editModalTitle');
+            const content = document.getElementById('editModalContent');
+            
+            title.textContent = `تعديل المخزن: ${storage.name}`;
+            
+            content.innerHTML = `
+                <div class="form-group">
+                    <label for="editStorageName">اسم المخزن</label>
+                    <input type="text" id="editStorageName" value="${storage.name}" placeholder="اسم المخزن">
+                </div>
+                <div class="form-group">
+                    <label for="editStorageLocation">الموقع</label>
+                    <input type="text" id="editStorageLocation" value="${storage.location}" placeholder="موقع المخزن">
+                </div>
+                <div class="form-group">
+                    <label for="editStorageManager">المسؤول</label>
+                    <input type="text" id="editStorageManager" value="${storage.manager}" placeholder="اسم مسؤول المخزن">
+                </div>
+                <div class="form-group">
+                    <label for="editStoragePhone">هاتف المخزن</label>
+                    <input type="text" id="editStoragePhone" value="${storage.phone}" placeholder="هاتف الاتصال">
+                </div>
+                <button class="btn btn-success btn-full" onclick="saveStorage(${id})"><i class="fas fa-save"></i> حفظ التعديلات</button>
+            `;
+            
+            modal.style.display = 'block';
+        }
+        
+        // حفظ التعديلات على المخزن
+        function saveStorage(id) {
+            const name = document.getElementById('editStorageName').value.trim();
+            const location = document.getElementById('editStorageLocation').value.trim();
+            const manager = document.getElementById('editStorageManager').value.trim();
+            const phone = document.getElementById('editStoragePhone').value.trim();
+            
+            if (!name || !location || !manager) {
+                alert('يرجى ملء جميع الحقول المطلوبة');
+                return;
+            }
+            
+            const index = storages.findIndex(s => s.id === id);
+            if (index !== -1) {
+                // إذا تم تغيير الاسم، التحقق من عدم التكرار
+                if (name !== storages[index].name && storages.some(s => s.name.toLowerCase() === name.toLowerCase())) {
+                    alert('هذا الاسم مسجل مسبقاً');
+                    return;
+                }
+                
+                storages[index] = { ...storages[index], name, location, manager, phone };
+                saveData();
+                alert('تم تحديث المخزن بنجاح!');
+                closeModal('editModal');
+                
+                // تحديث الواجهة
+                loadStorages();
+                populateStorageSelects();
+            }
+        }
+        
+        // تعديل صلاحيات المستخدم
+        function editUserPermission(username) {
+            const user = users.find(u => u.username === username);
+            if (!user) return;
+            
+            userToEdit = username;
+            
+            const modal = document.getElementById('permissionModal');
+            const title = document.getElementById('permissionModalTitle');
+            const permissionSelect = document.getElementById('userPermission');
+            
+            title.textContent = `تغيير صلاحيات المستخدم: ${username}`;
+            permissionSelect.value = user.isAdmin ? 'admin' : 'user';
+            
+            modal.style.display = 'block';
+        }
+        
+        // حفظ صلاحيات المستخدم
+        function saveUserPermission() {
+            if (!userToEdit) return;
+            
+            const permission = document.getElementById('userPermission').value;
+            const isAdmin = permission === 'admin';
+            
+            const index = users.findIndex(u => u.username === userToEdit);
+            if (index !== -1) {
+                users[index].isAdmin = isAdmin;
+                saveData();
+                alert('تم تحديث صلاحيات المستخدم بنجاح!');
+                closeModal('permissionModal');
+                
+                // تحديث الواجهة
+                loadUsers();
+            }
+        }
+        
+        // تعديل حركة (للجدول الرئيسي)
+        function editTransaction(id, type) {
+            if (type === 'addition') {
+                editAddition(id);
+            } else {
+                editWithdrawal(id);
+            }
+        }
+        
+        // إغلاق النموذج
+        function closeModal(modalId) {
+            document.getElementById(modalId).style.display = 'none';
+            userToEdit = null;
+        }
+        
+        // طباعة التقرير
+        function printReport() {
+            const selectedStorage = document.getElementById('inventoryStorage').value;
+            const storageTitle = selectedStorage ? ` - ${selectedStorage}` : '';
+            
+            const printContent = `
+                <div dir="rtl">
+                    <h1 style="text-align: center;">تقرير المخزون ${storageTitle}</h1>
+                    <p style="text-align: center;">تاريخ التقرير: ${new Date().toLocaleDateString('ar-EG')}</p>
+                    <hr>
+                    <h2>ملخص المخزون</h2>
+                    ${document.getElementById('inventorySummary').outerHTML}
+                    <hr>
+                    <h2>المواد المنخفضة</h2>
+                    ${document.getElementById('lowStockItems').outerHTML}
+                </div>
+            `;
+            
+            const printWindow = window.open('', '_blank');
+            printWindow.document.write(`
+                <html>
+                <head>
+                    <title>تقرير المخزون</title>
+                    <style>
+                        body { font-family: Arial, sans-serif; padding: 20px; }
+                        table { width: 100%; border-collapse: collapse; margin: 10px 0; }
+                        th, td { padding: 8px; text-align: right; border-bottom: 1px solid #ddd; }
+                        th { background-color: #f2f2f2; }
+                    </style>
+                </head>
+                <body>${printContent}</body>
+                </html>
+            `);
+            printWindow.document.close();
+            printWindow.print();
+        }
+        
+        // تصدير البيانات
+        function exportData() {
+            const data = {
+                products,
+                additions,
+                withdrawals,
+                users,
+                storages
+            };
+            
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(data, null, 2));
+            const downloadAnchorNode = document.createElement('a');
+            downloadAnchorNode.setAttribute("href", dataStr);
+            downloadAnchorNode.setAttribute("download", "construction_data_" + new Date().toISOString().split('T')[0] + ".json");
+            document.body.appendChild(downloadAnchorNode);
+            downloadAnchorNode.click();
+            downloadAnchorNode.remove();
+            
+            alert('تم تصدير البيانات بنجاح!');
+        }
+        
+        // تسجيل الدخول
+        function login() {
+            const username = document.getElementById('username').value.trim();
+            const password = document.getElementById('password').value;
+            const storageUnit = document.getElementById('storageUnit').value;
+            
+            if (!username || !password || !storageUnit) {
+                alert('يرجى ملء جميع الحقول المطلوبة');
+                return;
+            }
+            
+            const user = users.find(u => u.username === username && u.password === password);
+            
+            if (user) {
+                currentUser = user;
+                document.getElementById('loginPage').classList.add('hidden');
+                document.getElementById('app').classList.remove('hidden');
+                initSystem();
+            } else {
+                alert('اسم المستخدم أو كلمة المرور غير صحيحة');
+            }
+        }
+        
+        // تسجيل الخروج
+        function logout() {
+            currentUser = null;
+            document.getElementById('app').classList.add('hidden');
+            document.getElementById('loginPage').classList.remove('hidden');
+            document.getElementById('username').value = '';
+            document.getElementById('password').value = '';
+        }
+        
+        // عرض نموذج التسجيل
+        function showRegisterForm() {
+            document.getElementById('loginPage').classList.add('hidden');
+            document.getElementById('registerPage').classList.remove('hidden');
+            
+            // إظهار خيار منح صلاحيات المدير فقط للمديرين
+            if (currentUser && currentUser.isAdmin) {
+                document.getElementById('adminCheckboxContainer').style.display = 'block';
+            }
+        }
+        
+        // عرض نموذج تسجيل الدخول
+        function showLoginForm() {
+            document.getElementById('registerPage').classList.add('hidden');
+            document.getElementById('loginPage').classList.remove('hidden');
+        }
+        
+        // تسجيل مستخدم جديد
+        function register() {
+            const username = document.getElementById('newUsername').value.trim();
+            const password = document.getElementById('newPassword').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+            const storageUnit = document.getElementById('newStorageUnit').value;
+            const isAdmin = document.getElementById('isAdmin') ? document.getElementById('isAdmin').checked : false;
+            
+            if (!username || !password || !confirmPassword || !storageUnit) {
+                alert('يرجى ملء جميع الحقول المطلوبة');
+                return;
+            }
+            
+            if (password !== confirmPassword) {
+                alert('كلمة المرور غير متطابقة');
+                return;
+            }
+            
+            if (users.some(u => u.username === username)) {
+                alert('اسم المستخدم موجود مسبقاً');
+                return;
+            }
+            
+            const newUser = {
+                username,
+                password,
+                storageUnit,
+                isAdmin,
+                registrationDate: new Date().toLocaleDateString('ar-EG')
+            };
+            
+            users.push(newUser);
+            saveData();
+            
+            alert('تم إنشاء الحساب بنجاح! يمكنك الآن تسجيل الدخول');
+            showLoginForm();
+        }
+        
+        // إغلاق النماذج عند النقر خارجها
+        window.onclick = function(event) {
+            const modals = document.getElementsByClassName('modal');
+            for (let i = 0; i < modals.length; i++) {
+                if (event.target == modals[i]) {
+                    modals[i].style.display = 'none';
+                    userToEdit = null;
+                }
+            }
+        };
+        
+        // تبويب التنقل بين الصفحات
+        function openTab(tabName) {
+            const tabs = document.getElementsByClassName('tab-content');
+            for (let i = 0; i < tabs.length; i++) {
+                tabs[i].classList.remove('active');
+            }
+            
+            const tabButtons = document.getElementsByClassName('tab');
+            for (let i = 0; i < tabButtons.length; i++) {
+                tabButtons[i].classList.remove('active');
+            }
+            
+            document.getElementById(tabName).classList.add('active');
+            event.currentTarget.classList.add('active');
+            
+            // إذا كان المستخدم ليس مديراً، إخفاء الصفحات الخاصة بالمدير
+            if ((tabName === 'users' || tabName === 'storage') && (!currentUser || !currentUser.isAdmin)) {
+                alert('هذه الصفحة متاحة فقط للمديرين');
+                document.getElementById(tabName).classList.remove('active');
+                document.getElementById('main').classList.add('active');
+                
+                const tab = document.querySelector(`.tab[onclick="openTab('${tabName}')"]`);
+                if (tab) tab.classList.remove('active');
+                
+                document.querySelector('.tab[onclick="openTab(\'main\')"]').classList.add('active');
+            }
+        }
+        
+        // تهيئة النظام عند التحميل
+        window.onload = function() {
+            // ملء قوائم المخازن في صفحة التسجيل
+            const storageUnitSelect = document.getElementById('storageUnit');
+            const newStorageUnitSelect = document.getElementById('newStorageUnit');
+            
+            storages.forEach(storage => {
+                const option = document.createElement('option');
+                option.value = storage.name;
+                option.textContent = storage.name;
+                
+                storageUnitSelect.appendChild(option.cloneNode(true));
+                newStorageUnitSelect.appendChild(option.cloneNode(true));
+            });
+        };
+    </script>
+</body>
+</html>
